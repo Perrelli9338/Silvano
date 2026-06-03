@@ -1,29 +1,28 @@
 #include "components.h"
 #include <string.h>
-
 #include "utils/colors.h"
 
-Node* new_node(NodeType type, int x, int y, int w, int h, int color_pair, const char* text) {
+Node* new_node(NodeType type, int pos_column, int pos_row, int width, int height, int color_pair, const char* label) {
     Node* node = malloc(sizeof(Node));
     node->type = type;
-    node->x = x;
-    node->y = y;
-    node->w = w;
-    node->h = h;
+    node->pos_column = pos_column;
+    node->pos_row = pos_row;
+    node->width = width;
+    node->height = height;
     node->color_pair = color_pair;
-    node->is_focusable = false;
-    node->is_focused = false;
-    node->is_hoverable = false;
-    node->is_hovered = false;
+    node->is_focusable = 0;
+    node->is_focused = 0;
+    node->is_hoverable = 0;
+    node->is_hovered = 0;
     node->parent = nullptr;
     node->capacity = 1;
     node->counter = 0;
-    node->child = (Node**)malloc(node->capacity * sizeof(Node*));
+    node->children = (Node**)malloc(sizeof(Node*));
 
-    if (text != NULL) {
-        node->text = strdup(text);
+    if (label != NULL) {
+        node->label = strdup(label);
     } else {
-        node->text = nullptr;
+        node->label = nullptr;
     }
     return node;
 }
@@ -33,16 +32,18 @@ void append_child(Node* parent, Node* child) {
         parent->capacity *= 2;
         Node** temp = realloc(parent->child, parent->capacity * sizeof(Node*));
         parent->child = temp;
+        Node** temp = realloc(parent->children, parent->capacity * sizeof(Node*));
+        parent->children = temp;
     }
-    parent->child[parent->counter++] = child;
+    parent->children[parent->counter++] = child;
     child->parent = parent;
 }
 
-void draw_node(WINDOW* win, const Node* node, int offset_x, int offset_y) {
+void draw_node(WINDOW* win, Node* node, int offset_x, int offset_y) {
     if (node == NULL) return;
 
-    int abs_x = offset_x + node->x;
-    int abs_y = offset_y + node->y;
+    int abs_x = offset_x + node->pos_column;
+    int abs_y = offset_y + node->pos_row;
 
     int active_color = node->color_pair;
     if (node->is_focused) {
@@ -54,8 +55,8 @@ void draw_node(WINDOW* win, const Node* node, int offset_x, int offset_y) {
         case UI_BUTTON:
         case UI_TEXT:
             const char* pattern = node->type == UI_BUTTON ? "[ %s ]" : "%s";
-            if (node->text != NULL) {
-                mvwprintw(win, abs_y, abs_x, pattern, node->text);
+            if (node->label != NULL) {
+                mvwprintw(win, abs_y, abs_x, pattern, node->label);
             }
             break;
         case UI_CONTAINER:
@@ -67,7 +68,7 @@ void draw_node(WINDOW* win, const Node* node, int offset_x, int offset_y) {
     wattroff(win, COLOR_PAIR(node->color_pair));
 
     for (int i = 0; i < node->counter; i++) {
-        draw_node(win, node->child[i], offset_x, offset_y);
+        draw_node(win, node->children[i], offset_x, offset_y);
     }
 }
 
@@ -75,9 +76,9 @@ void free_node(Node* node) {
     if (node == NULL) return;
 
     for (int i = 0; i < node->counter; i++) {
-        free_node(node->child[i]);
+        free_node(node->children[i]);
     }
 
-    free(node->child);
+    free(node->children);
     free(node);
 }

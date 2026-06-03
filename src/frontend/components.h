@@ -13,20 +13,20 @@ typedef enum {
 // Struttura del elemento che compone l'interfaccia ad albero
 typedef struct Node {
     NodeType type;
-    int x;
-    int y;
-    int w;
-    int h;
+    int pos_column;
+    int pos_row;
+    int width;
+    int height;
     int color_pair;
-    char* text;
+    char* label;
 
-    bool is_focusable;
-    bool is_focused;
-    bool is_hoverable;
-    bool is_hovered;
+    int is_focusable;
+    int is_focused;
+    int is_hoverable;
+    int is_hovered;
 
     struct Node* parent;
-    struct Node** child;
+    struct Node** children;
     int capacity;
     int counter;
 } Node;
@@ -35,35 +35,35 @@ typedef struct Node {
  * Crea e inizializza un nuovo nodo della UI
  *
  * @param type Il tipo dell'elemento
- * @param x Posizione relativa alla colonna nel terminale
- * @param y Posizione relativa alla riga nel terminale
- * @param w Larghezza che occuperà per colonna nel terminale
- * @param h Altezza che occuperà per riga nel terminale
+ * @param pos_column Posizione relativa alla colonna nel terminale
+ * @param pos_row Posizione relativa alla riga nel terminale
+ * @param width Larghezza che occuperà per colonna nel terminale
+ * @param height Altezza che occuperà per riga nel terminale
  * @param color_pair Palette dei colori
- * @param text Testo da visuallizzare
+ * @param label Testo da visuallizzare
  * @return Uno struct Node con i relativi campi iniziallizati
  */
-Node* new_node(NodeType type, int x, int y, int w, int h, int color_pair, const char* text);
+Node* new_node(NodeType type, int pos_column, int pos_row, int width, int height, int color_pair, const char* label);
 
 /**
  * Aggiunge un nodo figlio all'interno del nodo padre
- * @param parent
- * @param child
+ * @param parent Nodo padre antecedente a nodo figlio
+ * @param child Nodo figlio successivo al nodo padre
  */
 void append_child(Node* parent, Node* child);
 
 /**
  * Mostra a terminale il nodo e tutti i figli che ne fanno parte
- * @param win
- * @param node
- * @param offset_x
- * @param offset_y
+ * @param win Finestra di ncurses nella scena
+ * @param node I nodi nella finestra della scena
+ * @param offset_x Posizione colonna dei nodi nella finestra
+ * @param offset_y Posizione riga dei nodi nella finestra
  */
-void draw_node(WINDOW* win, const Node* node, int offset_x, int offset_y);
+void draw_node(WINDOW* win, Node* node, int offset_x, int offset_y);
 
 /**
  * Dealloca la memoria occupata dal elemento
- * @param node
+ * @param node Nodo da eliminare dalla scena
  */
 void free_node(Node* node);
 
