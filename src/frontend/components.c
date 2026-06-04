@@ -57,8 +57,39 @@ void draw_node(WINDOW* win, Component* component, int offset_x, int offset_y) {
                 mvwprintw(win, abs_y, abs_x, pattern, component->label);
             }
             break;
+        case UI_INPUT:
+            if (component->state == FOCUSED) {
+                wattron(win, A_REVERSE);
+            }
+
+            mvwprintw(win, abs_y, abs_x, "%s: %s", component->label, component->content.input.input_buffer);
+
+            if (component->state == FOCUSED) {
+                wattroff(win, A_REVERSE);
+                wmove(win, abs_y, abs_x + strlen(component->label) + 2 + component->content.input.cursor_pos);
+            }
+            break;
+        case UI_ALERT:
+            for (int r = 0; r < component->bounds.height; r++) {
+                mvwhline(win, abs_y + r, abs_x, ' ', component->bounds.width);
+            }
         case UI_CONTAINER:
-            box(win, 0, 0);
+            mvwhline(win, abs_y, abs_x, 0, component->bounds.width);
+            mvwhline(win, abs_y + component->bounds.height - 1, abs_x, 0, component->bounds.width);
+
+            mvwvline(win, abs_y, abs_x, 0, component->bounds.height);
+            mvwvline(win, abs_y, abs_x + component->bounds.width - 1, 0, component->bounds.height);
+
+            mvwaddch(win, abs_y, abs_x, ACS_ULCORNER);
+            mvwaddch(win, abs_y, abs_x + component->bounds.width - 1, ACS_URCORNER);
+            mvwaddch(win, abs_y + component->bounds.height - 1, abs_x, ACS_LLCORNER);
+            mvwaddch(win, abs_y + component->bounds.height - 1, abs_x + component->bounds.width - 1, ACS_LRCORNER);
+            
+            if (component->label != NULL) {
+                int text_x = abs_x + (component->bounds.width - strlen(component->label)) / 2;
+                int text_y = abs_y + (component->bounds.height / 2);
+                mvwprintw(win, text_y, text_x, "%s", component->label);
+            }
             break;
         default: ;
     }
