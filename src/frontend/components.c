@@ -2,6 +2,7 @@
 #include <string.h>
 #include "utils/colors.h"
 #include "utils/panic.h"
+
 #define ERR_NEW_NODE "creazione di un nodo"
 #define ERR_ADD_NODE "aggiunta di un nodo figlio"
 
@@ -63,15 +64,39 @@ void draw_node(WINDOW* win, Component* component, int offset_x, int offset_y) {
             }
             break;
         case UI_INPUT:
-            if (component->state == FOCUSED) {
-                wattron(win, A_REVERSE);
+            int label_len = component->label ? strlen(component->label) : 0;
+            int prefix_len = label_len > 0 ? label_len + 2 : 0;
+
+            int max_text_width = component->bounds.width - prefix_len;
+            if (max_text_width <= 0) break;
+
+            int input_color = (component->state == FOCUSED) ? PALETTE_HOVER_TEXT : PALETTE_NORMAL_TEXT;
+            wattron(win, input_color);
+
+            mvwhline(win, abs_y, abs_x + prefix_len, ' ', max_text_width);
+
+            int text_len = strlen(component->content.input.input_buffer);
+
+            int start_idx = 0;
+            if (component->content.input.cursor_pos >= max_text_width) {
+                start_idx = component->content.input.cursor_pos - max_text_width + 1;
             }
 
-            mvwprintw(win, abs_y, abs_x, "%s: %s", component->label, component->content.input.input_buffer);
+            mvwaddnstr(win, abs_y, abs_x + prefix_len, component->content.input.input_buffer + start_idx, max_text_width);
+            wattroff(win, COLOR_PAIR(input_color));
+
+            wattron(win, COLOR_PAIR(PALETTE_HOVER_TEXT));
+            if (start_idx > 0) {
+                mvwaddch(win, abs_y, abs_x + prefix_len, '<');
+            }
+            if (text_len - start_idx > max_text_width) {
+                mvwaddch(win, abs_y, abs_x + component->bounds.width - 1, '>');
+            }
+            wattroff(win, COLOR_PAIR(PALETTE_HOVER_TEXT));
 
             if (component->state == FOCUSED) {
-                wattroff(win, A_REVERSE);
-                wmove(win, abs_y, abs_x + strlen(component->label) + 2 + component->content.input.cursor_pos);
+                int screen_cursor_x = abs_x + prefix_len + (component->content.input.cursor_pos - start_idx);
+                wmove(win, abs_y, screen_cursor_x);
             }
             break;
         case UI_ALERT:
