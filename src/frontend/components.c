@@ -1,10 +1,14 @@
 #include "components.h"
 #include <string.h>
 #include "utils/colors.h"
+#include "utils/panic.h"
+#define ERR_NEW_NODE "creazione di un nodo"
+#define ERR_ADD_NODE "aggiunta di un nodo figlio"
 
 Component* new_node(ComponentType type, int col, int row, int width, int height, int color_pair, const char* label) {
     Component* component = malloc(sizeof(Component));
-    
+    Component** children = malloc(sizeof(Component*));
+    if (component == NULL || children == NULL) panic(ERR_NEW_NODE);
     *component = (Component) {
         type,
         (Bounds) {
@@ -17,7 +21,7 @@ Component* new_node(ComponentType type, int col, int row, int width, int height,
         type == UI_INPUT ? FOCUSABLE : HOVERABLE,
         (Node) {
             nullptr,
-            (Component**)malloc(sizeof(Component*)),
+            children,
             1,
             0,
         },
@@ -31,6 +35,7 @@ void append_child(Component* parent, Component* child) {
     if (parent->node.counter >= parent->node.capacity) {
         parent->node.capacity *= 2;
         Component** temp = realloc(parent->node.children, parent->node.capacity * sizeof(Component*));
+        if (temp == NULL) panic(ERR_ADD_NODE );
         parent->node.children = temp;
     }
     parent->node.children[parent->node.counter++] = child;
