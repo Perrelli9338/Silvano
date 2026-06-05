@@ -93,6 +93,17 @@ void append_child(Component* parent, Component* child);
 void draw_node(WINDOW* win, Component* component, int offset_x, int offset_y);
 
 /**
+ * Restituisce l'elemento intersecato dal mouse
+ * @param node Il nodo root
+ * @param mouse_x Colonna del terminale posizione del mouse
+ * @param mouse_y Riga del terminale posizione del mouse
+ * @param offset_x Posizione colonna del componente
+ * @param offset_y Posizione riga del componente
+ * @return Il componente intersecato o in caso contrario NULL
+ */
+Component* get_component_at(Component* node, int mouse_x, int mouse_y, int offset_x, int offset_y);
+
+/**
  * Dealloca la memoria occupata dal elemento
  * @param node Nodo da eliminare dalla scena
  */

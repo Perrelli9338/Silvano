@@ -43,6 +43,27 @@ void append_child(Component* parent, Component* child) {
     child->node.parent = parent;
 }
 
+Component* get_component_at(Component* node, int mouse_x, int mouse_y, int offset_x, int offset_y) {
+    if (node == NULL) return NULL;
+
+    int abs_x = offset_x + node->bounds.col;
+    int abs_y = offset_y + node->bounds.row;
+
+    if (mouse_x < abs_x || mouse_x >= abs_x + node->bounds.width ||
+        mouse_y < abs_y || mouse_y >= abs_y + node->bounds.height) {
+        return NULL;
+    }
+
+    for (int i = node->node.counter - 1; i >= 0; i--) {
+        Component* hit = get_component_at(node->node.children[i], mouse_x, mouse_y, offset_x, offset_y);
+        if (hit != NULL) {
+            return hit;
+        }
+    }
+
+    return node;
+}
+
 void draw_node(WINDOW* win, Component* component, int offset_x, int offset_y) {
     if (component == NULL) return;
 
@@ -50,7 +71,7 @@ void draw_node(WINDOW* win, Component* component, int offset_x, int offset_y) {
     int abs_y = offset_y + component->bounds.row;
 
     int active_color = component->color_pair;
-    if (component->state == FOCUSED) {
+    if (component->state == FOCUSED || component->state == HOVERED) {
         active_color = PALETTE_HOVER_TEXT;
     }
     wattron(win, COLOR_PAIR(active_color));
@@ -99,11 +120,10 @@ void draw_node(WINDOW* win, Component* component, int offset_x, int offset_y) {
                 wmove(win, abs_y, screen_cursor_x);
             }
             break;
-        case UI_ALERT:
+        case UI_CONTAINER:
             for (int r = 0; r < component->bounds.height; r++) {
                 mvwhline(win, abs_y + r, abs_x, ' ', component->bounds.width);
             }
-        case UI_CONTAINER:
             mvwhline(win, abs_y, abs_x, 0, component->bounds.width);
             mvwhline(win, abs_y + component->bounds.height - 1, abs_x, 0, component->bounds.width);
 
@@ -115,7 +135,7 @@ void draw_node(WINDOW* win, Component* component, int offset_x, int offset_y) {
             mvwaddch(win, abs_y + component->bounds.height - 1, abs_x, ACS_LLCORNER);
             mvwaddch(win, abs_y + component->bounds.height - 1, abs_x + component->bounds.width - 1, ACS_LRCORNER);
             
-            if (component->label != NULL) {
+            if (component->label != NULL && component->type == UI_ALERT) {
                 int text_x = abs_x + (component->bounds.width - strlen(component->label)) / 2;
                 int text_y = abs_y + (component->bounds.height / 2);
                 mvwprintw(win, text_y, text_x, "%s", component->label);
