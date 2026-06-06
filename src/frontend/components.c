@@ -43,19 +43,19 @@ void append_child(Component* parent, Component* child) {
     child->node.parent = parent;
 }
 
-Component* get_component_at(Component* node, int mouse_x, int mouse_y, int offset_x, int offset_y) {
+Component* get_component_at(Component* node, int mouse_x, int mouse_y, int parent_x, int parent_y) {
     if (node == NULL) return NULL;
 
-    int abs_x = offset_x + node->bounds.col;
-    int abs_y = offset_y + node->bounds.row;
+    int abs_x = parent_x + node->bounds.col;
+    int abs_y = parent_y + node->bounds.row;
 
     if (mouse_x < abs_x || mouse_x >= abs_x + node->bounds.width ||
         mouse_y < abs_y || mouse_y >= abs_y + node->bounds.height) {
         return NULL;
-    }
+        }
 
     for (int i = node->node.counter - 1; i >= 0; i--) {
-        Component* hit = get_component_at(node->node.children[i], mouse_x, mouse_y, offset_x, offset_y);
+        Component* hit = get_component_at(node->node.children[i], mouse_x, mouse_y, parent_x, parent_y);
         if (hit != NULL) {
             return hit;
         }
@@ -64,11 +64,11 @@ Component* get_component_at(Component* node, int mouse_x, int mouse_y, int offse
     return node;
 }
 
-void draw_node(WINDOW* win, Component* component, int offset_x, int offset_y) {
+void draw_node(WINDOW* win, Component* component, int parent_x, int parent_y) {
     if (component == NULL) return;
 
-    int abs_x = offset_x + component->bounds.col;
-    int abs_y = offset_y + component->bounds.row;
+    int abs_x = component->bounds.col;
+    int abs_y = component->bounds.row;
 
     int active_color = component->color_pair;
     if (component->state == FOCUSED || component->state == HOVERED) {
@@ -147,7 +147,7 @@ void draw_node(WINDOW* win, Component* component, int offset_x, int offset_y) {
     wattroff(win, COLOR_PAIR(component->color_pair));
 
     for (int i = 0; i < component->node.counter; i++) {
-        draw_node(win, component->node.children[i], offset_x, offset_y);
+        draw_node(win, component->node.children[i], abs_x, abs_y);
     }
 }
 

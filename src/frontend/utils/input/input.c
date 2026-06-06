@@ -42,10 +42,16 @@ InputEvent handle_input(WINDOW* win) {
             event.mouse_x = MOUSE_X_POS;
             event.mouse_y = MOUSE_Y_POS;
 
-            if (BUTTON_STATUS(1) & BUTTON_PRESSED) {
-                event.type = EVENT_MOUSE_CLICK;
-            } else if (BUTTON_STATUS(1) & BUTTON_MOVED) {
-                event.type = EVENT_MOUSE;
+            int action = BUTTON_STATUS(1) & BUTTON_ACTION_MASK;
+
+            event.type = EVENT_MOUSE;
+
+            if (MOUSE_WHEEL_UP) {
+                event.type = EVENT_PREV;
+            } else if (MOUSE_WHEEL_DOWN) {
+                event.type = EVENT_NEXT;
+            } else if (action == BUTTON_PRESSED || action == BUTTON_CLICKED) {
+                event.type = EVENT_ACTION;
             }
             break;
 

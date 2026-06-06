@@ -87,21 +87,21 @@ void append_child(Component* parent, Component* child);
  * Mostra a terminale il nodo e tutti i figli che ne fanno parte
  * @param win Finestra di ncurses nella scena
  * @param component I nodi nella finestra della scena
- * @param offset_x Posizione colonna dei nodi nella finestra
- * @param offset_y Posizione riga dei nodi nella finestra
+ * @param parent_x Posizione colonna del nodo padre nella finestra
+ * @param parent_y Posizione riga del nodo padre nella finestra
  */
-void draw_node(WINDOW* win, Component* component, int offset_x, int offset_y);
+void draw_node(WINDOW* win, Component* component, int parent_x, int parent_y);
 
 /**
  * Restituisce l'elemento intersecato dal mouse
  * @param node Il nodo root
  * @param mouse_x Colonna del terminale posizione del mouse
  * @param mouse_y Riga del terminale posizione del mouse
- * @param offset_x Posizione colonna del componente
- * @param offset_y Posizione riga del componente
+ * @param parent_x Posizione colonna del componente padre
+ * @param parent_y Posizione riga del componente padre
  * @return Il componente intersecato o in caso contrario NULL
  */
-Component* get_component_at(Component* node, int mouse_x, int mouse_y, int offset_x, int offset_y);
+Component* get_component_at(Component* node, int mouse_x, int mouse_y, int parent_x, int parent_y);
 
 /**
  * Dealloca la memoria occupata dal elemento
