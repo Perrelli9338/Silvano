@@ -87,10 +87,8 @@ void append_child(Component* parent, Component* child);
  * Mostra a terminale il nodo e tutti i figli che ne fanno parte
  * @param win Finestra di ncurses nella scena
  * @param component I nodi nella finestra della scena
- * @param parent_x Posizione colonna del nodo padre nella finestra
- * @param parent_y Posizione riga del nodo padre nella finestra
  */
-void draw_node(WINDOW* win, Component* component, int parent_x, int parent_y);
+void draw_node(WINDOW* win, Component* component);
 
 /**
  * Restituisce l'elemento intersecato dal mouse

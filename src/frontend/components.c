@@ -55,7 +55,7 @@ Component* get_component_at(Component* node, int mouse_x, int mouse_y, int paren
         }
 
     for (int i = node->node.counter - 1; i >= 0; i--) {
-        Component* hit = get_component_at(node->node.children[i], mouse_x, mouse_y, parent_x, parent_y);
+        Component* hit = get_component_at(node->node.children[i], mouse_x, mouse_y, abs_x, abs_y);
         if (hit != NULL) {
             return hit;
         }
@@ -64,7 +64,7 @@ Component* get_component_at(Component* node, int mouse_x, int mouse_y, int paren
     return node;
 }
 
-void draw_node(WINDOW* win, Component* component, int parent_x, int parent_y) {
+void draw_node(WINDOW* win, Component* component) {
     if (component == NULL) return;
 
     int abs_x = component->bounds.col;
@@ -147,7 +147,7 @@ void draw_node(WINDOW* win, Component* component, int parent_x, int parent_y) {
     wattroff(win, COLOR_PAIR(component->color_pair));
 
     for (int i = 0; i < component->node.counter; i++) {
-        draw_node(win, component->node.children[i], abs_x, abs_y);
+        draw_node(win, component->node.children[i]);
     }
 }
 
