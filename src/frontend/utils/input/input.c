@@ -38,20 +38,20 @@ InputEvent handle_input(WINDOW* win) {
             break;
 
         case KEY_MOUSE:
-            request_mouse_pos();
-            event.mouse_x = MOUSE_X_POS;
-            event.mouse_y = MOUSE_Y_POS;
+            MEVENT mouse_event;
 
-            int action = BUTTON_STATUS(1) & BUTTON_ACTION_MASK;
+            if (nc_getmouse(&mouse_event) == OK) {
+                event.mouse_x = mouse_event.x;
+                event.mouse_y = mouse_event.y;
+                event.type = EVENT_MOUSE;
 
-            event.type = EVENT_MOUSE;
-
-            if (MOUSE_WHEEL_UP) {
-                event.type = EVENT_PREV;
-            } else if (MOUSE_WHEEL_DOWN) {
-                event.type = EVENT_NEXT;
-            } else if (action == BUTTON_PRESSED || action == BUTTON_CLICKED) {
-                event.type = EVENT_ACTION;
+                if (mouse_event.bstate & BUTTON4_PRESSED) {
+                    event.type = EVENT_PREV;
+                } else if (mouse_event.bstate & BUTTON5_PRESSED) {
+                    event.type = EVENT_NEXT;
+                } else if (mouse_event.bstate & (BUTTON1_PRESSED | BUTTON1_CLICKED)) {
+                    event.type = EVENT_ACTION;
+                }
             }
             break;
 
