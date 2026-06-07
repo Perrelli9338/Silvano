@@ -64,6 +64,71 @@ Component* get_component_at(Component* node, int mouse_x, int mouse_y, int paren
     return node;
 }
 
+static void draw_text(WINDOW* win, Component* component, int abs_x, int abs_y) {
+    const char* pattern = component->type == UI_BUTTON ? "[ %s ]" : "%s";
+    if (component->label != NULL) {
+        mvwprintw(win, abs_y, abs_x, pattern, component->label);
+    }
+}
+
+static void draw_input(WINDOW* win, Component* component, int abs_x, int abs_y, int active_color) {
+    int label_len = component->label ? strlen(component->label) : 0;
+    int prefix_len = label_len > 0 ? label_len + 2 : 0;
+
+    int max_text_width = component->bounds.width - prefix_len;
+    if (max_text_width <= 0) return;
+
+    wattron(win, COLOR_PAIR(active_color));
+
+    mvwhline(win, abs_y, abs_x + prefix_len, ' ', max_text_width);
+
+    int text_len = strlen(component->content.input.input_buffer);
+
+    int start_idx = 0;
+    if (component->content.input.cursor_pos >= max_text_width) {
+        start_idx = component->content.input.cursor_pos - max_text_width + 1;
+    }
+
+    mvwaddnstr(win, abs_y, abs_x + prefix_len, component->content.input.input_buffer + start_idx, max_text_width);
+    wattroff(win, COLOR_PAIR(active_color));
+
+    wattron(win, COLOR_PAIR(PALETTE_HOVER_TEXT));
+    if (start_idx > 0) {
+        mvwaddch(win, abs_y, abs_x + prefix_len, '<');
+    }
+    if (text_len - start_idx > max_text_width) {
+        mvwaddch(win, abs_y, abs_x + component->bounds.width - 1, '>');
+    }
+    wattroff(win, COLOR_PAIR(PALETTE_HOVER_TEXT));
+
+    if (component->state == FOCUSED) {
+        int screen_cursor_x = abs_x + prefix_len + (component->content.input.cursor_pos - start_idx);
+        wmove(win, abs_y, screen_cursor_x);
+    }
+}
+
+static void draw_container(WINDOW* win, Component* component, int abs_x, int abs_y) {
+    for (int r = 0; r < component->bounds.height; r++) {
+        mvwhline(win, abs_y + r, abs_x, ' ', component->bounds.width);
+    }
+    mvwhline(win, abs_y, abs_x, '-', component->bounds.width);
+    mvwhline(win, abs_y + component->bounds.height - 1, abs_x, '-', component->bounds.width);
+
+    mvwvline(win, abs_y, abs_x, 0, component->bounds.height);
+    mvwvline(win, abs_y, abs_x + component->bounds.width - 1, 0, component->bounds.height);
+
+    mvwaddch(win, abs_y, abs_x, ACS_ULCORNER);
+    mvwaddch(win, abs_y, abs_x + component->bounds.width - 1, ACS_URCORNER);
+    mvwaddch(win, abs_y + component->bounds.height - 1, abs_x, ACS_LLCORNER);
+    mvwaddch(win, abs_y + component->bounds.height - 1, abs_x + component->bounds.width - 1, ACS_LRCORNER);
+
+    if (component->label != NULL && component->type == UI_ALERT) {
+        int text_x = abs_x + (component->bounds.width - strlen(component->label)) / 2;
+        int text_y = abs_y + (component->bounds.height / 2);
+        mvwprintw(win, text_y, text_x, "%s", component->label);
+    }
+}
+
 void draw_node(WINDOW* win, Component* component) {
     if (component == NULL) return;
 
@@ -74,78 +139,31 @@ void draw_node(WINDOW* win, Component* component) {
     if (component->state == FOCUSED || component->state == HOVERED) {
         active_color = component->state == FOCUSED ? PALETTE_FOCUS_TEXT : PALETTE_HOVER_TEXT;
     }
+
     wattron(win, COLOR_PAIR(active_color));
 
     switch (component->type) {
         case UI_BUTTON:
         case UI_TEXT:
-            const char* pattern = component->type == UI_BUTTON ? "[ %s ]" : "%s";
-            if (component->label != NULL) {
-                mvwprintw(win, abs_y, abs_x, pattern, component->label);
-            }
+            draw_text(win, component, abs_x, abs_y);
             break;
+
         case UI_INPUT:
-            int label_len = component->label ? strlen(component->label) : 0;
-            int prefix_len = label_len > 0 ? label_len + 2 : 0;
-
-            int max_text_width = component->bounds.width - prefix_len;
-            if (max_text_width <= 0) break;
-
-            wattron(win, active_color);
-
-            mvwhline(win, abs_y, abs_x + prefix_len, ' ', max_text_width);
-
-            int text_len = strlen(component->content.input.input_buffer);
-
-            int start_idx = 0;
-            if (component->content.input.cursor_pos >= max_text_width) {
-                start_idx = component->content.input.cursor_pos - max_text_width + 1;
-            }
-
-            mvwaddnstr(win, abs_y, abs_x + prefix_len, component->content.input.input_buffer + start_idx, max_text_width);
-            wattroff(win, COLOR_PAIR(active_color));
-
-            wattron(win, COLOR_PAIR(PALETTE_HOVER_TEXT));
-            if (start_idx > 0) {
-                mvwaddch(win, abs_y, abs_x + prefix_len, '<');
-            }
-            if (text_len - start_idx > max_text_width) {
-                mvwaddch(win, abs_y, abs_x + component->bounds.width - 1, '>');
-            }
-            wattroff(win, COLOR_PAIR(PALETTE_HOVER_TEXT));
-
-            if (component->state == FOCUSED) {
-                int screen_cursor_x = abs_x + prefix_len + (component->content.input.cursor_pos - start_idx);
-                wmove(win, abs_y, screen_cursor_x);
-            }
+            draw_input(win, component, abs_x, abs_y, active_color);
             break;
+
         case UI_ALERT:
         case UI_CONTAINER:
-            for (int r = 0; r < component->bounds.height; r++) {
-                mvwhline(win, abs_y + r, abs_x, ' ', component->bounds.width);
-            }
-            mvwhline(win, abs_y, abs_x, '-', component->bounds.width);
-            mvwhline(win, abs_y + component->bounds.height - 1, abs_x, '-', component->bounds.width);
-
-            mvwvline(win, abs_y, abs_x, 0, component->bounds.height);
-            mvwvline(win, abs_y, abs_x + component->bounds.width - 1, 0, component->bounds.height);
-
-            mvwaddch(win, abs_y, abs_x, ACS_ULCORNER);
-            mvwaddch(win, abs_y, abs_x + component->bounds.width - 1, ACS_URCORNER);
-            mvwaddch(win, abs_y + component->bounds.height - 1, abs_x, ACS_LLCORNER);
-            mvwaddch(win, abs_y + component->bounds.height - 1, abs_x + component->bounds.width - 1, ACS_LRCORNER);
-            
-            if (component->label != NULL && component->type == UI_ALERT) {
-                int text_x = abs_x + (component->bounds.width - strlen(component->label)) / 2;
-                int text_y = abs_y + (component->bounds.height / 2);
-                mvwprintw(win, text_y, text_x, "%s", component->label);
-            }
+            draw_container(win, component, abs_x, abs_y);
             break;
-        default: ;
+
+        default:
+            break;
     }
 
     wattroff(win, COLOR_PAIR(component->color_pair));
 
+    // Disegna ricorsivamente tutti i figli
     for (int i = 0; i < component->node.counter; i++) {
         draw_node(win, component->node.children[i]);
     }
