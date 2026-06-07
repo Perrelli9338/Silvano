@@ -26,7 +26,7 @@ Component* new_node(ComponentType type, int col, int row, int width, int height,
             1,
             0,
         },
-        label == NULL ? nullptr : strdup(label)
+        label == nullptr ? nullptr : strdup(label)
     };
 
     return component;
@@ -36,7 +36,7 @@ void append_child(Component* parent, Component* child) {
     if (parent->node.counter >= parent->node.capacity) {
         parent->node.capacity *= 2;
         Component** temp = realloc(parent->node.children, parent->node.capacity * sizeof(Component*));
-        if (temp == NULL) panic(ERR_ADD_NODE );
+        if (temp == nullptr) panic(ERR_ADD_NODE );
         parent->node.children = temp;
     }
     parent->node.children[parent->node.counter++] = child;
@@ -64,25 +64,41 @@ Component* get_component_at(Component* node, int mouse_x, int mouse_y, int paren
     return node;
 }
 
-int process_menu(WINDOW* win, Component* root, Component** focusables, int count, int offset_x, int offset_y) {
+int process_menu(WINDOW* win, Component* root, Component** focusables, int count, int offset_x, int offset_y, Component* alert_box) {
     int current_focus = 0;
     int hovered_index = -1;
     int needs_redraw = 1;
-
-    // Assicura che il primo elemento abbia il focus all'avvio
+    
     focusables[current_focus]->state = FOCUSED;
 
     while (true) {
         if (needs_redraw) {
             werase(win);
             draw_node(win, root);
+
+            // Se c'è un alert ed ha un testo, lo disegna e blocca la UI
+            if (alert_box != nullptr) {
+                draw_node(win, alert_box);
+                needs_redraw = 0;
+            }
+
             wrefresh(win);
         }
 
         InputEvent event = handle_input(win);
 
         if (event.type == EVENT_NONE) {
-            needs_redraw = 0;
+            if (alert_box == nullptr) needs_redraw = 0;
+            continue;
+        }
+
+        // Se l'alert è a schermo, qualsiasi input (tranne muovere il mouse) lo chiude
+        if (alert_box != nullptr && alert_box->label != nullptr) {
+            if (event.type != EVENT_MOUSE_MOVE) {
+                free(alert_box->label);   // Dealloca la vecchia stringa
+                alert_box->label = nullptr;  // Spegne l'alert
+                needs_redraw = 1;         // Sblocca la UI
+            }
             continue;
         }
 
@@ -98,7 +114,7 @@ int process_menu(WINDOW* win, Component* root, Component** focusables, int count
 
 static void draw_text(WINDOW* win, Component* component, int abs_x, int abs_y) {
     const char* pattern = component->type == UI_BUTTON ? "[ %s ]" : "%s";
-    if (component->label != NULL) {
+    if (component->label != nullptr) {
         mvwprintw(win, abs_y, abs_x, pattern, component->label);
     }
 }
@@ -154,7 +170,7 @@ static void draw_container(WINDOW* win, Component* component, int abs_x, int abs
     mvwaddch(win, abs_y + component->bounds.height - 1, abs_x, ACS_LLCORNER);
     mvwaddch(win, abs_y + component->bounds.height - 1, abs_x + component->bounds.width - 1, ACS_LRCORNER);
 
-    if (component->label != NULL && component->type == UI_ALERT) {
+    if (component->label != nullptr && component->type == UI_ALERT) {
         int text_x = abs_x + (component->bounds.width - strlen(component->label)) / 2;
         int text_y = abs_y + (component->bounds.height / 2);
         mvwprintw(win, text_y, text_x, "%s", component->label);
@@ -162,7 +178,7 @@ static void draw_container(WINDOW* win, Component* component, int abs_x, int abs
 }
 
 void draw_node(WINDOW* win, Component* component) {
-    if (component == NULL) return;
+    if (component == nullptr) return;
 
     int abs_x = component->bounds.col;
     int abs_y = component->bounds.row;
@@ -228,7 +244,7 @@ bool handle_navigation(Component** focusables, int count, int* current_focus, in
 
             // 2. Trova il nuovo elemento e salva l'indice in memoria!
             for (int i = 0; i < count; i++) {
-                if (get_component_at(focusables[i], event.mouse_x, event.mouse_y, offset_x, offset_y) != NULL) {
+                if (get_component_at(focusables[i], event.mouse_x, event.mouse_y, offset_x, offset_y) != nullptr) {
                     *hovered_index = i; // SALVIAMO L'INDICE!
 
                     // Se non ci stiamo già scrivendo dentro, lo evidenziamo
@@ -270,7 +286,7 @@ bool handle_navigation(Component** focusables, int count, int* current_focus, in
 }
 
 void free_node(Component* node) {
-    if (node == NULL) return;
+    if (node == nullptr) return;
 
     for (int i = 0; i < node->node.counter; i++) {
         free(node->label);
