@@ -9,7 +9,7 @@
 Component* new_node(ComponentType type, int col, int row, int width, int height, int color_pair, const char* label) {
     Component* component = malloc(sizeof(Component));
     Component** children = malloc(sizeof(Component*));
-    if (component == NULL || children == NULL) panic(ERR_NEW_NODE);
+    if (component == nullptr || children == nullptr) panic(ERR_NEW_NODE);
     *component = (Component) {
         type,
         (Bounds) {
@@ -44,19 +44,19 @@ void append_child(Component* parent, Component* child) {
 }
 
 Component* get_component_at(Component* node, int mouse_x, int mouse_y, int parent_x, int parent_y) {
-    if (node == NULL) return NULL;
+    if (node == nullptr) return nullptr;
 
     int abs_x = parent_x + node->bounds.col;
     int abs_y = parent_y + node->bounds.row;
 
     if (mouse_x < abs_x || mouse_x >= abs_x + node->bounds.width ||
         mouse_y < abs_y || mouse_y >= abs_y + node->bounds.height) {
-        return NULL;
+        return nullptr;
         }
 
     for (int i = node->node.counter - 1; i >= 0; i--) {
         Component* hit = get_component_at(node->node.children[i], mouse_x, mouse_y, abs_x, abs_y);
-        if (hit != NULL) {
+        if (hit != nullptr) {
             return hit;
         }
     }
@@ -223,6 +223,7 @@ void free_node(Component* node) {
     if (node == NULL) return;
 
     for (int i = 0; i < node->node.counter; i++) {
+        free(node->node.children[i]->label);
         free_node(node->node.children[i]);
     }
 
