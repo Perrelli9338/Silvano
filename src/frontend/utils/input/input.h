@@ -10,7 +10,7 @@ typedef enum {
     EVENT_INPUT,
     EVENT_DELETE,
     EVENT_MOUSE_CLICK,
-    EVENT_MOUSE
+    EVENT_MOUSE_MOVE
 } EventType;
 
 typedef struct {

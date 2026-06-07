@@ -1,5 +1,4 @@
 #include "input.h"
-
 #include <ctype.h>
 
 InputEvent handle_input(WINDOW* win) {
@@ -43,14 +42,15 @@ InputEvent handle_input(WINDOW* win) {
             if (nc_getmouse(&mouse_event) == OK) {
                 event.mouse_x = mouse_event.x;
                 event.mouse_y = mouse_event.y;
-                event.type = EVENT_MOUSE;
+
+                event.type = EVENT_MOUSE_MOVE;
 
                 if (mouse_event.bstate & BUTTON4_PRESSED) {
                     event.type = EVENT_PREV;
                 } else if (mouse_event.bstate & BUTTON5_PRESSED) {
                     event.type = EVENT_NEXT;
                 } else if (mouse_event.bstate & (BUTTON1_PRESSED | BUTTON1_CLICKED)) {
-                    event.type = EVENT_ACTION;
+                    event.type = EVENT_MOUSE_CLICK;
                 }
             }
             break;
