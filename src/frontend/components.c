@@ -72,7 +72,7 @@ void draw_node(WINDOW* win, Component* component) {
 
     int active_color = component->color_pair;
     if (component->state == FOCUSED || component->state == HOVERED) {
-        active_color = PALETTE_HOVER_TEXT;
+        active_color = component->state == FOCUSED ? PALETTE_FOCUS_TEXT : PALETTE_HOVER_TEXT;
     }
     wattron(win, COLOR_PAIR(active_color));
 
@@ -91,8 +91,7 @@ void draw_node(WINDOW* win, Component* component) {
             int max_text_width = component->bounds.width - prefix_len;
             if (max_text_width <= 0) break;
 
-            int input_color = (component->state == FOCUSED) ? PALETTE_HOVER_TEXT : PALETTE_NORMAL_TEXT;
-            wattron(win, input_color);
+            wattron(win, active_color);
 
             mvwhline(win, abs_y, abs_x + prefix_len, ' ', max_text_width);
 
@@ -104,7 +103,7 @@ void draw_node(WINDOW* win, Component* component) {
             }
 
             mvwaddnstr(win, abs_y, abs_x + prefix_len, component->content.input.input_buffer + start_idx, max_text_width);
-            wattroff(win, COLOR_PAIR(input_color));
+            wattroff(win, COLOR_PAIR(active_color));
 
             wattron(win, COLOR_PAIR(PALETTE_HOVER_TEXT));
             if (start_idx > 0) {
