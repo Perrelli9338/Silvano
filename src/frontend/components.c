@@ -273,7 +273,7 @@ void free_node(Component* node) {
     if (node == NULL) return;
 
     for (int i = 0; i < node->node.counter; i++) {
-        free(node->node.children[i]->label);
+        free(node->label);
         free_node(node->node.children[i]);
     }
 
