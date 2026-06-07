@@ -120,6 +120,7 @@ void draw_node(WINDOW* win, Component* component) {
                 wmove(win, abs_y, screen_cursor_x);
             }
             break;
+        case UI_ALERT:
         case UI_CONTAINER:
             for (int r = 0; r < component->bounds.height; r++) {
                 mvwhline(win, abs_y + r, abs_x, ' ', component->bounds.width);
