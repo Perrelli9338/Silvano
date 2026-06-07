@@ -3,7 +3,7 @@
 #define MAX 256
 #include <curses.h>
 #include <stdlib.h>
-#include "utils/input/input.h"
+#include "utils/input.h"
 
 
 // Nodo che compone l'interfaccia ad albero
