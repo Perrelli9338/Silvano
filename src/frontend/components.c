@@ -9,6 +9,10 @@
 Component* new_node(ComponentType type, int col, int row, int width, int height, int color_pair, const char* label) {
     Component* component = malloc(sizeof(Component));
     Component** children = malloc(sizeof(Component*));
+    if (LINES < height || COLS < width) {
+        height = LINES;
+        width  = COLS;
+    }
     if (component == nullptr || children == nullptr) panic(ERR_NEW_NODE);
     *component = (Component) {
         type,
@@ -68,7 +72,7 @@ int process_menu(WINDOW* win, Component* root, Component** focusables, int count
     int current_focus = 0;
     int hovered_index = -1;
     int needs_redraw = 1;
-    
+
     focusables[current_focus]->state = FOCUSED;
 
     while (true) {
