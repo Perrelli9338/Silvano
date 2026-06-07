@@ -152,6 +152,74 @@ void draw_node(WINDOW* win, Component* component) {
     }
 }
 
+bool handle_navigation(Component** focusables, int count, int* current_focus, int* hovered_index, InputEvent event, int offset_x, int offset_y) {
+    bool action_triggered = false;
+
+    switch (event.type) {
+        case EVENT_NEXT:
+            for(int i=0; i<count; i++) focusables[i]->state = HOVERABLE;
+            *current_focus = (*current_focus + 1) % count;
+            focusables[*current_focus]->state = FOCUSED;
+            *hovered_index = -1; // Resetta l'hover se navighi con la tastiera
+            break;
+
+        case EVENT_PREV:
+            for(int i=0; i<count; i++) focusables[i]->state = HOVERABLE;
+            *current_focus = (*current_focus - 1 + count) % count;
+            focusables[*current_focus]->state = FOCUSED;
+            *hovered_index = -1; // Resetta l'hover se navighi con la tastiera
+            break;
+
+        case EVENT_MOUSE_MOVE:
+            // 1. Ripulisci visivamente il vecchio elemento hovered
+            if (*hovered_index != -1 && focusables[*hovered_index]->state == HOVERED) {
+                focusables[*hovered_index]->state = HOVERABLE;
+            }
+            *hovered_index = -1; // Reset
+
+            // 2. Trova il nuovo elemento e salva l'indice in memoria!
+            for (int i = 0; i < count; i++) {
+                if (get_component_at(focusables[i], event.mouse_x, event.mouse_y, offset_x, offset_y) != NULL) {
+                    *hovered_index = i; // SALVIAMO L'INDICE!
+
+                    // Se non ci stiamo già scrivendo dentro, lo evidenziamo
+                    if (focusables[i]->state != FOCUSED) {
+                        focusables[i]->state = HOVERED;
+                    }
+                    break;
+                }
+            }
+            break;
+
+        case EVENT_MOUSE_CLICK:
+            // Sfruttiamo l'indice salvato in EVENT_MOUSE_MOVE! Senza ricalcolare collisioni!
+            if (*hovered_index != -1) {
+                // Togli il focus all'elemento precedente
+                focusables[*current_focus]->state = HOVERABLE;
+
+                // Promuovi l'elemento hovered a FOCUSED
+                *current_focus = *hovered_index;
+                focusables[*current_focus]->state = FOCUSED;
+
+                // Se è un bottone, innesca l'azione
+                if (focusables[*current_focus]->type == UI_BUTTON) {
+                    action_triggered = true;
+                }
+            }
+            break;
+
+        case EVENT_ACTION:
+            // La pressione di INVIO usa l'elemento attualmente in focus
+            action_triggered = true;
+            break;
+
+        default:
+            break;
+    }
+
+    return action_triggered;
+}
+
 void free_node(Component* node) {
     if (node == NULL) return;
 

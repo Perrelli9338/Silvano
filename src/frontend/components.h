@@ -3,6 +3,7 @@
 #define MAX 256
 #include <curses.h>
 #include <stdlib.h>
+#include "utils/input/input.h"
 
 
 // Nodo che compone l'interfaccia ad albero
@@ -100,6 +101,19 @@ void draw_node(WINDOW* win, Component* component);
  * @return Il componente intersecato o in caso contrario NULL
  */
 Component* get_component_at(Component* node, int mouse_x, int mouse_y, int parent_x, int parent_y);
+
+/**
+ * Gestisce automaticamente la navigazione (Hover e Focus) tra un array di componenti
+ * @param focusables
+ * @param count
+ * @param current_focus
+ * @param hovered_index
+ * @param event
+ * @param offset_x
+ * @param offset_y
+ * @return Restituisce true se l'utente ha scatenato un'azione (Click o Invio) sull'elemento attualmente in focus
+ */
+bool handle_navigation(Component** focusables, int count, int* current_focus, int* hovered_index, InputEvent event, int offset_x, int offset_y);
 
 /**
  * Dealloca la memoria occupata dal elemento
