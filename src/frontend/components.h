@@ -116,6 +116,12 @@ Component* get_component_at(Component* node, int mouse_x, int mouse_y, int paren
 bool handle_navigation(Component** focusables, int count, int* current_focus, int* hovered_index, InputEvent event, int offset_x, int offset_y);
 
 /**
+ * Esegue il loop visivo per un menu standard, gestendo disegno, hover, focus e input.
+ * @return L'indice dell'elemento all'interno di 'focusables' che è stato confermato (Click/Invio).
+ */
+int process_menu(WINDOW* win, Component* root, Component** focusables, int count, int offset_x, int offset_y);
+
+/**
  * Dealloca la memoria occupata dal elemento
  * @param node Nodo da eliminare dalla scena
  */

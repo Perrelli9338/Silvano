@@ -64,6 +64,38 @@ Component* get_component_at(Component* node, int mouse_x, int mouse_y, int paren
     return node;
 }
 
+int process_menu(WINDOW* win, Component* root, Component** focusables, int count, int offset_x, int offset_y) {
+    int current_focus = 0;
+    int hovered_index = -1;
+    int needs_redraw = 1;
+
+    // Assicura che il primo elemento abbia il focus all'avvio
+    focusables[current_focus]->state = FOCUSED;
+
+    while (true) {
+        if (needs_redraw) {
+            werase(win);
+            draw_node(win, root);
+            wrefresh(win);
+        }
+
+        InputEvent event = handle_input(win);
+
+        if (event.type == EVENT_NONE) {
+            needs_redraw = 0;
+            continue;
+        }
+
+        needs_redraw = 1;
+
+        bool do_action = handle_navigation(focusables, count, &current_focus, &hovered_index, event, offset_x, offset_y);
+
+        if (do_action) {
+            return current_focus; // Restituisce l'indice del pulsante premuto!
+        }
+    }
+}
+
 static void draw_text(WINDOW* win, Component* component, int abs_x, int abs_y) {
     const char* pattern = component->type == UI_BUTTON ? "[ %s ]" : "%s";
     if (component->label != NULL) {
