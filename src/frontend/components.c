@@ -124,8 +124,8 @@ void draw_node(WINDOW* win, Component* component) {
             for (int r = 0; r < component->bounds.height; r++) {
                 mvwhline(win, abs_y + r, abs_x, ' ', component->bounds.width);
             }
-            mvwhline(win, abs_y, abs_x, 0, component->bounds.width);
-            mvwhline(win, abs_y + component->bounds.height - 1, abs_x, 0, component->bounds.width);
+            mvwhline(win, abs_y, abs_x, '-', component->bounds.width);
+            mvwhline(win, abs_y + component->bounds.height - 1, abs_x, '-', component->bounds.width);
 
             mvwvline(win, abs_y, abs_x, 0, component->bounds.height);
             mvwvline(win, abs_y, abs_x + component->bounds.width - 1, 0, component->bounds.height);
