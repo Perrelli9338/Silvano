@@ -6,7 +6,7 @@
 #include "utils/input.h"
 
 
-// Nodo che compone l'interfaccia ad albero
+// Node that makes up the tree interface
 typedef struct {
     struct Component* parent;
     struct Component** children;
@@ -14,7 +14,7 @@ typedef struct {
     int counter;
 } Node;
 
-// Posizione e grandezza del componente
+// Component position and size
 typedef struct {
     int col;
     int row;
@@ -22,13 +22,13 @@ typedef struct {
     int height;
 } Bounds;
 
-// Proprietà di un componente input
+// Properties of an input component
 typedef struct {
     char input_buffer[MAX];
     int cursor_pos;
 } InputData;
 
-// Tipi di nodi supportati
+// Supported component types
 typedef enum {
     UI_CONTAINER,
     UI_TEXT,
@@ -37,7 +37,7 @@ typedef enum {
     UI_ALERT,
 } ComponentType;
 
-// Stati di un componente
+// States of a component
 typedef enum {
     FOCUSABLE,
     FOCUSED,
@@ -45,7 +45,7 @@ typedef enum {
     HOVERED
 } ComponentState;
 
-// Struttura del elemento che compone la scena
+// Structure of the element that makes up the scene
 typedef struct Component {
     ComponentType type;
     Bounds bounds;
@@ -64,7 +64,7 @@ typedef struct Component {
 } Component;
 
 /**
- * Initialize ncurses subsystem
+ * Initialise ncurses subsystem
  */
 void init_SILVANO();
 
@@ -74,46 +74,46 @@ void init_SILVANO();
 void exit_SILVANO();
 
 /**
- * Crea e inizializza un nuovo nodo della UI
+ * Creates and initialises a new UI node
  *
- * @param type Il tipo dell'elemento
- * @param col Posizione relativa alla colonna nel terminale
- * @param row Posizione relativa alla riga nel terminale
- * @param width Larghezza che occuperà per colonna nel terminale
- * @param height Altezza che occuperà per riga nel terminale
- * @param color_pair Palette dei colori
- * @param label Testo da visuallizzare
- * @return Uno struct Node con i relativi campi inizializzati
+ * @param type The type of the element
+ * @param col Column position in the terminal
+ * @param row Row position in the terminal
+ * @param width Width in the terminal (per column)
+ * @param height Height in the terminal (per row)
+ * @param color_pair Colour palette
+ * @param label Text to display
+ * @return A Node struct with the relevant fields initialised
  */
 Component* new_node(ComponentType type, int col, int row, int width, int height, int color_pair, const char* label);
 
 /**
- * Aggiunge un nodo figlio all'interno del nodo padre
- * @param parent Nodo padre antecedente a nodo figlio
- * @param child Nodo figlio successivo al nodo padre
+ * Adds a child node within the parent node
+ * @param parent The parent node preceding the child node
+ * @param child The child node following the parent node
  */
 void append_child(Component* parent, Component* child);
 
 /**
- * Mostra a terminale il nodo e tutti i figli che ne fanno parte
- * @param win Finestra di ncurses nella scena
- * @param component I nodi nella finestra della scena
+ * Displays the node and all its children in the terminal
+ * @param win The ncurses window in the scene
+ * @param component The nodes in the scene window
  */
 void draw_node(WINDOW* win, Component* component);
 
 /**
- * Restituisce l'elemento intersecato dal mouse
- * @param node Il nodo root
- * @param mouse_x Colonna del terminale posizione del mouse
- * @param mouse_y Riga del terminale posizione del mouse
- * @param parent_x Posizione colonna del componente padre
- * @param parent_y Posizione riga del componente padre
- * @return Il componente intersecato o in caso contrario NULL
+ * Returns the component intersected by the mouse
+ * @param node The root node
+ * @param mouse_x The column of the terminal where the mouse is positioned
+ * @param mouse_y The row of the terminal where the mouse is positioned
+ * @param parent_x The column position of the parent component
+ * @param parent_y The row position of the parent component
+ * @return The intersected component, or NULL otherwise
  */
 Component* get_component_at(Component* node, int mouse_x, int mouse_y, int parent_x, int parent_y);
 
 /**
- * Gestisce automaticamente la navigazione (Hover e Focus) tra un array di componenti
+ * Automatically manages navigation (hover and focus) between an array of components
  * @param focusables
  * @param count
  * @param current_focus
@@ -121,19 +121,19 @@ Component* get_component_at(Component* node, int mouse_x, int mouse_y, int paren
  * @param event
  * @param offset_x
  * @param offset_y
- * @return Restituisce true se l'utente ha scatenato un'azione (Click o Invio) sull'elemento attualmente in focus
+ * @return Returns true if the user has triggered an action (Click or Enter) on the element currently in focus
  */
 int handle_navigation(Component** focusables, int count, int* current_focus, int* hovered_index, InputEvent event, int offset_x, int offset_y);
 
 /**
- * Esegue il loop visivo per un menu standard. Gestisce automaticamente gli Alert se forniti.
- * @return L'indice dell'elemento che è stato confermato (Click/Invio).
+ * Runs the visual loop for a standard menu. Automatically handles alerts if provided.
+ * @return The index of the element that has been confirmed (click/Enter).
  */
 int process_menu(WINDOW* win, Component* root, Component** focusables, int count, int offset_x, int offset_y, Component* alert_box);
 
 /**
- * Dealloca la memoria occupata dal elemento
- * @param node Nodo da eliminare dalla scena
+ * Deallocates the memory occupied by the element
+ * @param node The node to be removed from the scene
  */
 void free_node(Component* node);
 

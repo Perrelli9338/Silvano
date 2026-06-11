@@ -21,9 +21,9 @@ typedef struct {
 } InputEvent;
 
 /**
- * Legge gli input della finestra passata
- * @param win La finestra da cui leggere gli input
- * @return L'evento dell'input
+ * Reads input from the specified window
+ * @param win The window from which to read input
+ * @return The input event
  */
 InputEvent handle_input(WINDOW* win);
 

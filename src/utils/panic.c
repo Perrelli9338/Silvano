@@ -3,6 +3,6 @@
 #include <stdlib.h>
 
 void panic(const char* message) {
-    fprintf(stderr, "Errore di memoria nella %s\n", message);
+    fprintf(stderr, "Memory error in %s\n", message);
     exit(EXIT_FAILURE);
 }

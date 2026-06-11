@@ -3,20 +3,20 @@
 #include "curses.h"
 
 /**
- * Ritorna la finestra principale
+ * Returns the main window
  *
- * @param height Numero delle righe del terminale da disegnare
- * @param width  Numero delle colonne del terminale da disegnare
- * @param startX Posizione in base alla colonna del terminale da dove iniziare
- * @param startY Posizione in base alla riga del terminale da dove iniziare
- * @return Ritorna lo struct WINDOW inizializzato con i parametri passati
+ * @param height Number of terminal rows to draw
+ * @param width  Number of terminal columns to draw
+ * @param startX Column position in the terminal from which to start
+ * @param startY Starting position based on the terminal row
+ * @return Returns the WINDOW struct initialised with the passed parameters
  */
 WINDOW* new_window(int height, int width, int startX, int startY);
 
 /**
- * Ripulisce il terminale e chiude la finestra
+ * Clears the terminal and closes the window
  *
- * @param win La finestra da deallocare
+ * @param win The window to be closed
  */
 void del_window(WINDOW* win);
 

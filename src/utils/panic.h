@@ -2,8 +2,8 @@
 #define SILVANO_PANIC_H
 
 /**
- * Chiude l'applicazione rilasciando un messaggio di errore personalizzabile
- * @param message Messaggio di errore da mostrare all'utente
+ * Closes the application and displays a customisable error message
+ * @param message The error message to display to the user
  */
 void panic(const char* message);
 

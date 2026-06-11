@@ -3,8 +3,8 @@
 #include "utils/colors.h"
 #include "utils/panic.h"
 
-#define ERR_NEW_NODE "creazione di un nodo"
-#define ERR_ADD_NODE "aggiunta di un nodo figlio"
+#define ERR_NEW_NODE "creation of a node"
+#define ERR_ADD_NODE "addition of a child node"
 
 // Initialise the colour palette
 void config_colors() {
@@ -120,7 +120,7 @@ int process_menu(WINDOW* win, Component* root, Component** focusables, int count
             werase(win);
             draw_node(win, root);
 
-            // Se c'è un alert ed ha un testo, lo disegna e blocca la UI
+            // If there is an alert, and it has text, it displays it and freezes the UI
             if (alert_box != nullptr) {
                 draw_node(win, alert_box);
                 needs_redraw = 0;
@@ -136,12 +136,12 @@ int process_menu(WINDOW* win, Component* root, Component** focusables, int count
             continue;
         }
 
-        // Se l'alert è a schermo, qualsiasi input (tranne muovere il mouse) lo chiude
+        // If the alert is on screen, any input (except moving the mouse) closes it
         if (alert_box != nullptr && alert_box->label != nullptr) {
             if (event.type != EVENT_MOUSE_MOVE) {
-                free(alert_box->label);   // Dealloca la vecchia stringa
-                alert_box->label = nullptr;  // Spegne l'alert
-                needs_redraw = 1;         // Sblocca la UI
+                free(alert_box->label);   // Deallocates the old string
+                alert_box->label = nullptr;  // Closes the alert
+                needs_redraw = 1;         // Unlocks the UI
             }
             continue;
         }
@@ -151,7 +151,7 @@ int process_menu(WINDOW* win, Component* root, Component** focusables, int count
         bool do_action = handle_navigation(focusables, count, &current_focus, &hovered_index, event, offset_x, offset_y);
 
         if (do_action) {
-            return current_focus; // Restituisce l'indice del pulsante premuto!
+            return current_focus; // Returns the index of the button that was pressed
         }
     }
 }
@@ -255,7 +255,7 @@ void draw_node(WINDOW* win, Component* component) {
 
     wattroff(win, COLOR_PAIR(component->color_pair));
 
-    // Disegna ricorsivamente tutti i figli
+    // Recursively draw all children
     for (int i = 0; i < component->node.counter; i++) {
         draw_node(win, component->node.children[i]);
     }
@@ -269,29 +269,27 @@ bool handle_navigation(Component** focusables, int count, int* current_focus, in
             for(int i=0; i<count; i++) focusables[i]->state = HOVERABLE;
             *current_focus = (*current_focus + 1) % count;
             focusables[*current_focus]->state = FOCUSED;
-            *hovered_index = -1; // Resetta l'hover se navighi con la tastiera
+            *hovered_index = -1; // Reset the hover effect if you're navigating with the keyboard
             break;
 
         case EVENT_PREV:
             for(int i=0; i<count; i++) focusables[i]->state = HOVERABLE;
             *current_focus = (*current_focus - 1 + count) % count;
             focusables[*current_focus]->state = FOCUSED;
-            *hovered_index = -1; // Resetta l'hover se navighi con la tastiera
+            *hovered_index = -1; // Reset the hover effect if you're navigating with the keyboard
             break;
 
         case EVENT_MOUSE_MOVE:
-            // 1. Ripulisci visivamente il vecchio elemento hovered
             if (*hovered_index != -1 && focusables[*hovered_index]->state == HOVERED) {
                 focusables[*hovered_index]->state = HOVERABLE;
             }
             *hovered_index = -1; // Reset
 
-            // 2. Trova il nuovo elemento e salva l'indice in memoria!
             for (int i = 0; i < count; i++) {
                 if (get_component_at(focusables[i], event.mouse_x, event.mouse_y, offset_x, offset_y) != nullptr) {
-                    *hovered_index = i; // SALVIAMO L'INDICE!
+                    *hovered_index = i;
 
-                    // Se non ci stiamo già scrivendo dentro, lo evidenziamo
+                    // If we aren't already writing to it, we highlight it
                     if (focusables[i]->state != FOCUSED) {
                         focusables[i]->state = HOVERED;
                     }
@@ -301,16 +299,15 @@ bool handle_navigation(Component** focusables, int count, int* current_focus, in
             break;
 
         case EVENT_MOUSE_CLICK:
-            // Sfruttiamo l'indice salvato in EVENT_MOUSE_MOVE! Senza ricalcolare collisioni!
             if (*hovered_index != -1) {
-                // Togli il focus all'elemento precedente
+                // Remove focus from the previous element
                 focusables[*current_focus]->state = HOVERABLE;
 
-                // Promuovi l'elemento hovered a FOCUSED
+                // Set the hovered element to FOCUSED
                 *current_focus = *hovered_index;
                 focusables[*current_focus]->state = FOCUSED;
 
-                // Se è un bottone, innesca l'azione
+                // If it is a button, trigger the action
                 if (focusables[*current_focus]->type == UI_BUTTON) {
                     action_triggered = true;
                 }
@@ -318,7 +315,7 @@ bool handle_navigation(Component** focusables, int count, int* current_focus, in
             break;
 
         case EVENT_ACTION:
-            // La pressione di INVIO usa l'elemento attualmente in focus
+            // Pressing ENTER uses the element currently in focus
             action_triggered = true;
             break;
 
