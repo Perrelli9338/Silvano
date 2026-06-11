@@ -1,5 +1,5 @@
-#ifndef ZPPISKY_WINDOW_H
-#define ZPPISKY_WINDOW_H
+#ifndef SILVANO_WINDOW_H
+#define SILVANO_WINDOW_H
 #include "curses.h"
 
 /**

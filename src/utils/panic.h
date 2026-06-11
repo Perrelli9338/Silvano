@@ -1,5 +1,5 @@
-#ifndef ZPPISKY_PANIC_H
-#define ZPPISKY_PANIC_H
+#ifndef SILVANO_PANIC_H
+#define SILVANO_PANIC_H
 
 /**
  * Chiude l'applicazione rilasciando un messaggio di errore personalizzabile
@@ -7,4 +7,4 @@
  */
 void panic(const char* message);
 
-#endif //ZPPISKY_PANIC_H
+#endif //SILVANO_PANIC_H

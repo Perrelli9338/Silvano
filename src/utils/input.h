@@ -1,5 +1,5 @@
-#ifndef ZPPISKY_INPUT_H
-#define ZPPISKY_INPUT_H
+#ifndef SILVANO_INPUT_H
+#define SILVANO_INPUT_H
 #include <curses.h>
 
 typedef enum {
@@ -27,4 +27,4 @@ typedef struct {
  */
 InputEvent handle_input(WINDOW* win);
 
-#endif //ZPPISKY_INPUT_H
+#endif //SILVANO_INPUT_H

@@ -1,5 +1,5 @@
-#ifndef ZPPISKY_COMPONENTS_H
-#define ZPPISKY_COMPONENTS_H
+#ifndef SILVANO_COMPONENTS_H
+#define SILVANO_COMPONENTS_H
 #define MAX 256
 #include <curses.h>
 #include <stdlib.h>
@@ -66,12 +66,12 @@ typedef struct Component {
 /**
  * Initialize ncurses subsystem
  */
-void init_pisky();
+void init_SILVANO();
 
 /**
  * Shutdown ncurses subsystem.
  */
-void exit_pisky();
+void exit_SILVANO();
 
 /**
  * Crea e inizializza un nuovo nodo della UI
@@ -137,4 +137,4 @@ int process_menu(WINDOW* win, Component* root, Component** focusables, int count
  */
 void free_node(Component* node);
 
-#endif //ZPPISKY_COMPONENTS_H
+#endif //SILVANO_COMPONENTS_H
