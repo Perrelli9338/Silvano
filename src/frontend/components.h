@@ -64,6 +64,16 @@ typedef struct Component {
 } Component;
 
 /**
+ * Initialize ncurses subsystem
+ */
+void init_pisky();
+
+/**
+ * Shutdown ncurses subsystem.
+ */
+void exit_pisky();
+
+/**
  * Crea e inizializza un nuovo nodo della UI
  *
  * @param type Il tipo dell'elemento
@@ -113,7 +123,7 @@ Component* get_component_at(Component* node, int mouse_x, int mouse_y, int paren
  * @param offset_y
  * @return Restituisce true se l'utente ha scatenato un'azione (Click o Invio) sull'elemento attualmente in focus
  */
-bool handle_navigation(Component** focusables, int count, int* current_focus, int* hovered_index, InputEvent event, int offset_x, int offset_y);
+int handle_navigation(Component** focusables, int count, int* current_focus, int* hovered_index, InputEvent event, int offset_x, int offset_y);
 
 /**
  * Esegue il loop visivo per un menu standard. Gestisce automaticamente gli Alert se forniti.

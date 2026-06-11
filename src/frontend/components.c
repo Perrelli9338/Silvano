@@ -6,6 +6,46 @@
 #define ERR_NEW_NODE "creazione di un nodo"
 #define ERR_ADD_NODE "aggiunta di un nodo figlio"
 
+// Initialise the colour palette
+void config_colors() {
+    start_color(); // Enable colours
+    // Palette number, text and background colours
+    init_pair(PALETTE_TITLE, COLORS_TITLE);
+    init_pair(PALETTE_SUBTITLE, COLORS_SUBTITLE);
+    init_pair(PALETTE_NORMAL_TEXT, COLORS_NORMAL_TEXT);
+    init_pair(PALETTE_HOVER_TEXT, COLORS_HOVER_TEXT);
+    init_pair(PALETTE_FOCUS_TEXT, COLORS_FOCUS_TEXT);
+    init_pair(PALETTE_BACKGROUND, COLORS_BACKGROUND);
+    init_pair(PALETTE_ALERT, COLORS_WARNING);
+}
+
+// Initialise and configure ncurses
+int init_ui() {
+    initscr(); // Initialises ncurses
+    clear(); // Clears the terminal
+    noecho(); // Disables the display of input
+    cbreak(); // Disables line buffering
+    curs_set(0); // Hides the cursor
+    keypad(stdscr, TRUE); // Enable arrow key input
+    mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, nullptr);
+    if (has_colors()) {
+        config_colors();
+    }
+    bkgd(COLOR_PAIR(PALETTE_BACKGROUND));
+    refresh(); // Refresh the terminal
+}
+
+// Exit ncurses
+void exit_ui() {
+    fflush(stdout);
+    // Clear the terminal
+    clear();
+    // Refresh the terminal
+    refresh();
+    // Exit ncurses
+    endwin();
+}
+
 Component* new_node(ComponentType type, int col, int row, int width, int height, int color_pair, const char* label) {
     Component* component = malloc(sizeof(Component));
     Component** children = malloc(sizeof(Component*));
