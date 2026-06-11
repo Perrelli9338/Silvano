@@ -1,4 +1,4 @@
-#include "components.h"
+#include "frontend/components.h"
 #include <string.h>
 #include "utils/colors.h"
 #include "utils/panic.h"
