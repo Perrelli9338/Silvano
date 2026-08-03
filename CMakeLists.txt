@@ -18,6 +18,7 @@ add_executable(Silvano
         src/utils/colors.h
         src/utils/panic.h
         src/utils/panic.c
+        src/utils/errors.h
 )
 
 target_include_directories(Silvano PRIVATE "${NCURSES_PATH}")

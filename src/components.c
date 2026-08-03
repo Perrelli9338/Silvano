@@ -2,9 +2,7 @@
 #include <string.h>
 #include "utils/colors.h"
 #include "utils/panic.h"
-
-#define ERR_NEW_NODE "creation of a node"
-#define ERR_ADD_NODE "addition of a child node"
+#include "utils/errors.h"
 
 // Initialise the colour palette
 void config_colors() {
