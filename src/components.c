@@ -45,8 +45,8 @@ void exit_ui() {
 }
 
 Component* new_node(ComponentType type, int col, int row, int width, int height, int color_pair, const char* label) {
-    Component* component = malloc(sizeof(Component));
-    Component** children = malloc(sizeof(Component*));
+    Component* component = calloc(1, sizeof(Component));
+    Component** children = calloc(1, sizeof(Component*));
     if (LINES < height || COLS < width) {
         height = LINES;
         width  = COLS;
@@ -91,10 +91,10 @@ Component* get_component_at(Component* node, int mouse_x, int mouse_y, int paren
     int abs_x = parent_x + node->bounds.col;
     int abs_y = parent_y + node->bounds.row;
 
-    if (mouse_x < abs_x || mouse_x >= abs_x + node->bounds.width ||
-        mouse_y < abs_y || mouse_y >= abs_y + node->bounds.height) {
-        return nullptr;
-        }
+    int in_x = (mouse_x >= abs_x) & (mouse_x < abs_x + node->bounds.width);
+    int in_y = (mouse_y >= abs_y) & (mouse_y < abs_y + node->bounds.height);
+
+    if (!(in_x & in_y)) return nullptr;
 
     for (int i = node->node.counter - 1; i >= 0; i--) {
         Component* hit = get_component_at(node->node.children[i], mouse_x, mouse_y, abs_x, abs_y);
@@ -154,7 +154,7 @@ int process_menu(WINDOW* win, Component* root, Component** focusables, int count
     }
 }
 
-static void draw_text(WINDOW* win, Component* component, int abs_x, int abs_y) {
+static void draw_text(WINDOW* win, Component* component, int abs_x, int abs_y, int color) {
     const char* pattern = component->type == UI_BUTTON ? "[ %s ]" : "%s";
     if (component->label != nullptr) {
         mvwprintw(win, abs_y, abs_x, pattern, component->label);
@@ -197,7 +197,7 @@ static void draw_input(WINDOW* win, Component* component, int abs_x, int abs_y, 
     }
 }
 
-static void draw_container(WINDOW* win, Component* component, int abs_x, int abs_y) {
+static void draw_container(WINDOW* win, Component* component, int abs_x, int abs_y, int color) {
     for (int r = 0; r < component->bounds.height; r++) {
         mvwhline(win, abs_y + r, abs_x, ' ', component->bounds.width);
     }
@@ -219,37 +219,34 @@ static void draw_container(WINDOW* win, Component* component, int abs_x, int abs
     }
 }
 
+typedef void (*Components)(WINDOW*, Component*, int, int, int);
+
+static const Components draw_components[] = {
+    draw_container, // UI_CONTAINER
+    draw_text,      // UI_TEXT
+    draw_text,      // UI_BUTTON
+    draw_input,     // UI_INPUT
+    draw_container  // UI_ALERT
+};
+
 void draw_node(WINDOW* win, Component* component) {
     if (component == nullptr) return;
 
     int abs_x = component->bounds.col;
     int abs_y = component->bounds.row;
 
-    int active_color = component->color_pair;
-    if (component->state == FOCUSED || component->state == HOVERED) {
-        active_color = component->state == FOCUSED ? PALETTE_FOCUS_TEXT : PALETTE_HOVER_TEXT;
-    }
+    int color_lookup[4] = {
+        component->color_pair,
+        PALETTE_FOCUS_TEXT,
+        component->color_pair,
+        PALETTE_HOVER_TEXT
+    };
+
+    int active_color = color_lookup[component->state];
 
     wattron(win, COLOR_PAIR(active_color));
 
-    switch (component->type) {
-        case UI_BUTTON:
-        case UI_TEXT:
-            draw_text(win, component, abs_x, abs_y);
-            break;
-
-        case UI_INPUT:
-            draw_input(win, component, abs_x, abs_y, active_color);
-            break;
-
-        case UI_ALERT:
-        case UI_CONTAINER:
-            draw_container(win, component, abs_x, abs_y);
-            break;
-
-        default:
-            break;
-    }
+    draw_components[component->type](win, component, abs_x, abs_y, active_color);
 
     wattroff(win, COLOR_PAIR(component->color_pair));
 
