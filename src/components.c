@@ -1,4 +1,4 @@
-#include "frontend/components.h"
+#include "components.h"
 #include <string.h>
 #include "utils/colors.h"
 #include "utils/panic.h"
@@ -20,7 +20,7 @@ void config_colors() {
 }
 
 // Initialise and configure ncurses
-int init_ui() {
+void init_ui() {
     initscr(); // Initialises ncurses
     clear(); // Clears the terminal
     noecho(); // Disables the display of input
@@ -261,7 +261,7 @@ void draw_node(WINDOW* win, Component* component) {
     }
 }
 
-bool handle_navigation(Component** focusables, int count, int* current_focus, int* hovered_index, InputEvent event, int offset_x, int offset_y) {
+int handle_navigation(Component **focusables, int count, int *current_focus, int *hovered_index, InputEvent event, int offset_x, int offset_y) {
     bool action_triggered = false;
 
     switch (event.type) {
@@ -330,8 +330,11 @@ void free_node(Component* node) {
     if (node == nullptr) return;
 
     for (int i = 0; i < node->node.counter; i++) {
-        free(node->label);
         free_node(node->node.children[i]);
+    }
+
+    if (node->label != nullptr) {
+        free(node->label);
     }
 
     free(node->node.children);

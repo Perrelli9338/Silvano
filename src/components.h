@@ -66,12 +66,12 @@ typedef struct Component {
 /**
  * Initialise ncurses subsystem
  */
-void init_SILVANO();
+void init_ui();
 
 /**
  * Shutdown ncurses subsystem.
  */
-void exit_SILVANO();
+void exit_ui();
 
 /**
  * Creates and initialises a new UI node
