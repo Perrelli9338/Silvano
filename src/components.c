@@ -1,8 +1,8 @@
-#include "components.h"
 #include <string.h>
+#include "../include/components.h"
 #include "utils/colors.h"
 #include "utils/panic.h"
-#include "utils/errors.h"
+#include "../include/utils/errors.h"
 
 // Initialise the colour palette
 void config_colors() {

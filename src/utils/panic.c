@@ -1,4 +1,4 @@
-#include "panic.h"
+#include "../../include/utils/panic.h"
 #include <stdio.h>
 #include <stdlib.h>
 

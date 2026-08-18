@@ -1,4 +1,4 @@
-#include "window.h"
+#include "../../include/utils/window.h"
 
 WINDOW* new_window(int height, int width, int startX, int startY) {
     WINDOW *win = newwin(height, width, startY, startX); // Initialises a new window

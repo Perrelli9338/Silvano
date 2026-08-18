@@ -1,5 +1,5 @@
-#include "input.h"
 #include <ctype.h>
+#include "../../include/utils/input.h"
 
 InputEvent handle_input(WINDOW* win) {
     InputEvent event = { .type = EVENT_NONE, .raw_key = 0, .mouse_x = 0, .mouse_y = 0 };
