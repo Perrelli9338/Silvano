@@ -96,14 +96,40 @@ Component* get_component_at(Component* node, int mouse_x, int mouse_y, int paren
 
     if (!(in_x & in_y)) return nullptr;
 
-    for (int i = node->node.counter - 1; i >= 0; i--) {
-        Component* hit = get_component_at(node->node.children[i], mouse_x, mouse_y, abs_x, abs_y);
-        if (hit != nullptr) {
-            return hit;
+    Component* current = node;
+
+    while (1) {
+        Component* next_node = nullptr;
+
+        for (int i = current->node.counter - 1; i >= 0; i--) {
+            Component* child = current->node.children[i];
+
+            if (child == nullptr) continue;
+
+            int child_abs_x = abs_x + child->bounds.col;
+            int child_abs_y = abs_y + child->bounds.row;
+
+            in_x = (mouse_x >= child_abs_x) & (mouse_x < child_abs_x + child->bounds.width);
+            in_y = (mouse_y >= child_abs_y) & (mouse_y < child_abs_y + child->bounds.height);
+
+            if (!(in_x & in_y)) continue;
+
+            next_node = child;
+
+            abs_x = child_abs_x;
+            abs_y = child_abs_y;
+
+            break;
+        }
+
+        if (next_node != nullptr) {
+            current = next_node;
+        } else {
+            break;
         }
     }
 
-    return node;
+    return current;
 }
 
 int process_menu(WINDOW* win, Component* root, Component** focusables, int count, int offset_x, int offset_y, Component* alert_box) {
