@@ -1,8 +1,6 @@
 #ifndef SILVANO_COMPONENTS_H
 #define SILVANO_COMPONENTS_H
 #define MAX 256
-#include <curses.h>
-#include <stdlib.h>
 #include "utils/input.h"
 
 
@@ -50,7 +48,7 @@ typedef struct Component {
     ComponentType type;
     Bounds bounds;
 
-    int color_pair;
+    int* color_pair;
 
     ComponentState state;
 
@@ -64,7 +62,7 @@ typedef struct Component {
 } Component;
 
 /**
- * Initialise ncurses subsystem
+ * Initialise library subsystem
  */
 void init_ui();
 
@@ -85,7 +83,7 @@ void exit_ui();
  * @param label Text to display
  * @return A Node struct with the relevant fields initialised
  */
-Component* new_node(ComponentType type, int col, int row, int width, int height, int color_pair, const char* label);
+Component* new_node(ComponentType type, int col, int row, int width, int height, int* color_pair, const char* label);
 
 /**
  * Adds a child node within the parent node
@@ -93,13 +91,6 @@ Component* new_node(ComponentType type, int col, int row, int width, int height,
  * @param child The child node following the parent node
  */
 void append_child(Component* parent, Component* child);
-
-/**
- * Displays the node and all its children in the terminal
- * @param win The ncurses window in the scene
- * @param component The nodes in the scene window
- */
-void draw_node(WINDOW* win, Component* component);
 
 /**
  * Returns the component intersected by the mouse

@@ -3,6 +3,7 @@
 #include "utils/colors.h"
 #include "utils/panic.h"
 #include "../include/utils/errors.h"
+#include <stdlib.h>
 
 // Initialise the colour palette
 void config_colors() {
@@ -44,7 +45,7 @@ void exit_ui() {
     endwin();
 }
 
-Component* new_node(ComponentType type, int col, int row, int width, int height, int color_pair, const char* label) {
+Component* new_node(ComponentType type, int col, int row, int width, int height, int* color_pair, const char* label) {
     Component* component = calloc(1, sizeof(Component));
     Component** children = calloc(1, sizeof(Component*));
     if (LINES < height || COLS < width) {
@@ -180,21 +181,21 @@ int process_menu(WINDOW* win, Component* root, Component** focusables, int count
     }
 }
 
-static void draw_text(WINDOW* win, Component* component, int abs_x, int abs_y, int color) {
+static void draw_text(WINDOW* win, Component* component, int abs_x, int abs_y, chtype attr) {
     const char* pattern = component->type == UI_BUTTON ? "[ %s ]" : "%s";
     if (component->label != nullptr) {
         mvwprintw(win, abs_y, abs_x, pattern, component->label);
     }
 }
 
-static void draw_input(WINDOW* win, Component* component, int abs_x, int abs_y, int active_color) {
+static void draw_input(WINDOW* win, Component* component, int abs_x, int abs_y, chtype attr) {
     int label_len = component->label ? strlen(component->label) : 0;
     int prefix_len = label_len > 0 ? label_len + 2 : 0;
 
     int max_text_width = component->bounds.width - prefix_len;
     if (max_text_width <= 0) return;
 
-    wattron(win, COLOR_PAIR(active_color));
+    wattron(win, attr);
 
     mvwhline(win, abs_y, abs_x + prefix_len, ' ', max_text_width);
 
@@ -206,7 +207,7 @@ static void draw_input(WINDOW* win, Component* component, int abs_x, int abs_y, 
     }
 
     mvwaddnstr(win, abs_y, abs_x + prefix_len, component->content.input.input_buffer + start_idx, max_text_width);
-    wattroff(win, COLOR_PAIR(active_color));
+    wattroff(win, attr);
 
     wattron(win, COLOR_PAIR(PALETTE_HOVER_TEXT));
     if (start_idx > 0) {
@@ -223,7 +224,7 @@ static void draw_input(WINDOW* win, Component* component, int abs_x, int abs_y, 
     }
 }
 
-static void draw_container(WINDOW* win, Component* component, int abs_x, int abs_y, int color) {
+static void draw_container(WINDOW* win, Component* component, int abs_x, int abs_y, chtype attr) {
     for (int r = 0; r < component->bounds.height; r++) {
         mvwhline(win, abs_y + r, abs_x, ' ', component->bounds.width);
     }
@@ -245,7 +246,7 @@ static void draw_container(WINDOW* win, Component* component, int abs_x, int abs
     }
 }
 
-typedef void (*Components)(WINDOW*, Component*, int, int, int);
+typedef void (*Components)(WINDOW*, Component*, int, int, chtype);
 
 static const Components draw_components[] = {
     draw_container, // UI_CONTAINER
@@ -261,20 +262,13 @@ void draw_node(WINDOW* win, Component* component) {
     int abs_x = component->bounds.col;
     int abs_y = component->bounds.row;
 
-    int color_lookup[4] = {
-        component->color_pair,
-        PALETTE_FOCUS_TEXT,
-        component->color_pair,
-        PALETTE_HOVER_TEXT
-    };
+    chtype attr = COLOR_PAIR(component->state);
 
-    int active_color = color_lookup[component->state];
+    wattron(win, attr);
 
-    wattron(win, COLOR_PAIR(active_color));
+    draw_components[component->type](win, component, abs_x, abs_y, attr);
 
-    draw_components[component->type](win, component, abs_x, abs_y, active_color);
-
-    wattroff(win, COLOR_PAIR(component->color_pair));
+    wattroff(win, attr);
 
     // Recursively draw all children
     for (int i = 0; i < component->node.counter; i++) {
