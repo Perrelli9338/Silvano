@@ -3,7 +3,6 @@
 #define MAX 256
 #include "utils/input.h"
 
-
 // Node that makes up the tree interface
 typedef struct {
     struct Component* parent;
@@ -63,13 +62,14 @@ typedef struct Component {
 
 /**
  * Initialise library subsystem
+ * @return A empty scene
  */
-void init_ui();
+SilvanoScene* init_ui();
 
-/**
- * Shutdown ncurses subsystem.
+/*
+ * Adds a node to the scene root node
  */
-void exit_ui();
+void add_component(SilvanoScene* scene, Component* node);
 
 /**
  * Creates and initialises a new UI node
@@ -117,10 +117,11 @@ Component* get_component_at(Component* node, int mouse_x, int mouse_y, int paren
 int handle_navigation(Component** focusables, int count, int* current_focus, int* hovered_index, InputEvent event, int offset_x, int offset_y);
 
 /**
- * Runs the visual loop for a standard menu. Automatically handles alerts if provided.
- * @return The index of the element that has been confirmed (click/Enter).
- */
-int process_menu(WINDOW* win, Component* root, Component** focusables, int count, int offset_x, int offset_y, Component* alert_box);
+* Runs the main rendering loop of Silvano
+* @param exit_condition A function pointer to a callback function. 0 to exit from loop. 1 to stay.
+* @param scene A function pointer pointer representing the current state of the UI
+*/
+void silvano_run(SilvanoScene* (*scene)(), _Bool (*exit_condition)());
 
 /**
  * Deallocates the memory occupied by the element

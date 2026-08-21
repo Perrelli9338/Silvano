@@ -1,6 +1,7 @@
 #ifndef SILVANO_WINDOW_H
 #define SILVANO_WINDOW_H
 #include "curses.h"
+#include "silvano.h"
 
 /**
  * Returns the main window
@@ -12,6 +13,14 @@
  * @return Returns the WINDOW struct initialised with the passed parameters
  */
 WINDOW* new_window(int height, int width, int startX, int startY);
+
+/**
+ * Return the scene window
+ *
+ * @param scene The scene which get window
+ * @return Returns the WINDOW struct of scene
+ */
+WINDOW* get_window(SilvanoScene* scene);
 
 /**
  * Clears the terminal and closes the window

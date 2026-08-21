@@ -1,9 +1,15 @@
 #include <string.h>
-#include "../include/components.h"
+#include "silvano.h"
+#include "curspriv.h"
 #include "utils/colors.h"
 #include "utils/panic.h"
-#include "../include/utils/errors.h"
+#include "utils/errors.h"
 #include <stdlib.h>
+
+typedef struct SilvanoScene {
+    WINDOW* window;
+    Component* root;
+};
 
 // Initialise the colour palette
 void config_colors() {
@@ -19,7 +25,7 @@ void config_colors() {
 }
 
 // Initialise and configure ncurses
-void init_ui() {
+SilvanoScene* init_ui() {
     initscr(); // Initialises ncurses
     clear(); // Clears the terminal
     noecho(); // Disables the display of input
@@ -32,10 +38,44 @@ void init_ui() {
     }
     bkgd(COLOR_PAIR(PALETTE_BACKGROUND));
     refresh(); // Refresh the terminal
+    SilvanoScene* scene = calloc(1, sizeof(SilvanoScene));
+    *scene = (SilvanoScene) {
+        stdscr,
+        nullptr
+    };
+    return scene;
+}
+
+void append_child(Component* parent, Component* child) {
+    if (parent->node.counter >= parent->node.capacity) {
+        parent->node.capacity *= 2;
+        Component** temp = realloc(parent->node.children, parent->node.capacity * sizeof(Component*));
+        if (temp == nullptr) panic(ERR_ADD_NODE );
+        parent->node.children = temp;
+    }
+    parent->node.children[parent->node.counter++] = child;
+    child->node.parent = parent;
+}
+
+void add_component(SilvanoScene* scene, Component* node) {
+    if (scene->root == nullptr) {
+        scene->root = node;
+    } else {
+        append_child(scene->root, node);
+    }
+}
+
+void add_child(Component* parent, Component* child) {
+    if (parent == nullptr) {
+        parent = child;
+    } else {
+        append_child(parent, child);
+    }
 }
 
 // Exit ncurses
-void exit_ui() {
+void exit_ui(SilvanoScene* scene) {
+    free_node(scene->root);
     fflush(stdout);
     // Clear the terminal
     clear();
@@ -73,17 +113,6 @@ Component* new_node(ComponentType type, int col, int row, int width, int height,
     };
 
     return component;
-}
-
-void append_child(Component* parent, Component* child) {
-    if (parent->node.counter >= parent->node.capacity) {
-        parent->node.capacity *= 2;
-        Component** temp = realloc(parent->node.children, parent->node.capacity * sizeof(Component*));
-        if (temp == nullptr) panic(ERR_ADD_NODE );
-        parent->node.children = temp;
-    }
-    parent->node.children[parent->node.counter++] = child;
-    child->node.parent = parent;
 }
 
 Component* get_component_at(Component* node, int mouse_x, int mouse_y, int parent_x, int parent_y) {
@@ -133,53 +162,6 @@ Component* get_component_at(Component* node, int mouse_x, int mouse_y, int paren
     return current;
 }
 
-int process_menu(WINDOW* win, Component* root, Component** focusables, int count, int offset_x, int offset_y, Component* alert_box) {
-    int current_focus = 0;
-    int hovered_index = -1;
-    int needs_redraw = 1;
-
-    focusables[current_focus]->state = FOCUSED;
-
-    while (true) {
-        if (needs_redraw) {
-            werase(win);
-            draw_node(win, root);
-
-            // If there is an alert, and it has text, it displays it and freezes the UI
-            if (alert_box != nullptr) {
-                draw_node(win, alert_box);
-                needs_redraw = 0;
-            }
-
-            wrefresh(win);
-        }
-
-        InputEvent event = handle_input(win);
-
-        if (event.type == EVENT_NONE) {
-            if (alert_box == nullptr) needs_redraw = 0;
-            continue;
-        }
-
-        // If the alert is on screen, any input (except moving the mouse) closes it
-        if (alert_box != nullptr && alert_box->label != nullptr) {
-            if (event.type != EVENT_MOUSE_MOVE) {
-                free(alert_box->label);   // Deallocates the old string
-                alert_box->label = nullptr;  // Closes the alert
-                needs_redraw = 1;         // Unlocks the UI
-            }
-            continue;
-        }
-
-        needs_redraw = 1;
-
-        bool do_action = handle_navigation(focusables, count, &current_focus, &hovered_index, event, offset_x, offset_y);
-
-        if (do_action) {
-            return current_focus; // Returns the index of the button that was pressed
-        }
-    }
-}
 
 static void draw_text(WINDOW* win, Component* component, int abs_x, int abs_y, chtype attr) {
     const char* pattern = component->type == UI_BUTTON ? "[ %s ]" : "%s";
@@ -273,6 +255,18 @@ void draw_node(WINDOW* win, Component* component) {
     for (int i = 0; i < component->node.counter; i++) {
         draw_node(win, component->node.children[i]);
     }
+}
+
+void silvano_run(SilvanoScene* (*scene)(), _Bool (*condition)()) {
+    SilvanoScene* new_scene = calloc(1, sizeof(SilvanoScene));
+    while ((*condition)()) {
+        new_scene = (*scene)();
+
+        werase(new_scene->window);
+        draw_node(new_scene->window, new_scene->root);
+        wrefresh(new_scene->window);
+    }
+    exit_ui(new_scene);
 }
 
 int handle_navigation(Component **focusables, int count, int *current_focus, int *hovered_index, InputEvent event, int offset_x, int offset_y) {
