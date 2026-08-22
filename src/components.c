@@ -62,7 +62,7 @@ Component* new_node(ComponentType type, int col, int row, int width, int height,
             height
         },
         color_pair,
-        type == UI_INPUT ? FOCUSABLE : HOVERABLE,
+        nullptr,
         (Node) {
             nullptr,
             children,
@@ -217,8 +217,7 @@ static void draw_input(WINDOW* win, Component* component, int abs_x, int abs_y, 
         mvwaddch(win, abs_y, abs_x + component->bounds.width - 1, '>');
     }
     wattroff(win, COLOR_PAIR(PALETTE_HOVER_TEXT));
-
-    if (component->state == FOCUSED) {
+    if (component->state != nullptr && *component->state == FOCUSED) {
         int screen_cursor_x = abs_x + prefix_len + (component->content.input.cursor_pos - start_idx);
         wmove(win, abs_y, screen_cursor_x);
     }
@@ -281,22 +280,16 @@ int handle_navigation(Component **focusables, int count, int *current_focus, int
 
     switch (event.type) {
         case EVENT_NEXT:
-            for(int i=0; i<count; i++) focusables[i]->state = HOVERABLE;
-            *current_focus = (*current_focus + 1) % count;
-            focusables[*current_focus]->state = FOCUSED;
-            *hovered_index = -1; // Reset the hover effect if you're navigating with the keyboard
-            break;
-
         case EVENT_PREV:
-            for(int i=0; i<count; i++) focusables[i]->state = HOVERABLE;
-            *current_focus = (*current_focus - 1 + count) % count;
-            focusables[*current_focus]->state = FOCUSED;
+            *focusables[*current_focus]->state = HOVERABLE;
+            *current_focus = (event.type == EVENT_NEXT ? *current_focus + 1 :  *current_focus - 1 + count) % count;
+            *focusables[*current_focus]->state = FOCUSED;
             *hovered_index = -1; // Reset the hover effect if you're navigating with the keyboard
             break;
 
         case EVENT_MOUSE_MOVE:
-            if (*hovered_index != -1 && focusables[*hovered_index]->state == HOVERED) {
-                focusables[*hovered_index]->state = HOVERABLE;
+            if (*hovered_index != -1 && *focusables[*hovered_index]->state == HOVERED) {
+                *focusables[*hovered_index]->state = HOVERABLE;
             }
             *hovered_index = -1; // Reset
 
@@ -305,8 +298,8 @@ int handle_navigation(Component **focusables, int count, int *current_focus, int
                     *hovered_index = i;
 
                     // If we aren't already writing to it, we highlight it
-                    if (focusables[i]->state != FOCUSED) {
-                        focusables[i]->state = HOVERED;
+                    if (*focusables[i]->state != FOCUSED) {
+                        *focusables[i]->state = HOVERED;
                     }
                     break;
                 }
@@ -316,11 +309,11 @@ int handle_navigation(Component **focusables, int count, int *current_focus, int
         case EVENT_MOUSE_CLICK:
             if (*hovered_index != -1) {
                 // Remove focus from the previous element
-                focusables[*current_focus]->state = HOVERABLE;
+                *focusables[*current_focus]->state = HOVERABLE;
 
                 // Set the hovered element to FOCUSED
                 *current_focus = *hovered_index;
-                focusables[*current_focus]->state = FOCUSED;
+                *focusables[*current_focus]->state = FOCUSED;
 
                 // If it is a button, trigger the action
                 if (focusables[*current_focus]->type == UI_BUTTON) {

@@ -50,7 +50,7 @@ typedef struct Component {
 
     int* color_pair;
 
-    ComponentState state;
+    ComponentState* state;
 
     Node node;
 
