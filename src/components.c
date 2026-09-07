@@ -116,50 +116,42 @@ Component* new_node(ComponentType type, int col, int row, int width, int height,
 }
 
 Component* get_component_at(Component* node, int mouse_x, int mouse_y, int parent_x, int parent_y) {
-    if (node == nullptr) return nullptr;
+    while (node != nullptr) {
+        const int abs_x = parent_x + node->bounds.col;
+        const int abs_y = parent_y + node->bounds.row;
 
-    int abs_x = parent_x + node->bounds.col;
-    int abs_y = parent_y + node->bounds.row;
+        int in_x = (mouse_x >= abs_x) & (mouse_x < abs_x + node->bounds.width);
+        int in_y = (mouse_y >= abs_y) & (mouse_y < abs_y + node->bounds.height);
 
-    int in_x = (mouse_x >= abs_x) & (mouse_x < abs_x + node->bounds.width);
-    int in_y = (mouse_y >= abs_y) & (mouse_y < abs_y + node->bounds.height);
+        if (!(in_x & in_y)) return nullptr;
 
-    if (!(in_x & in_y)) return nullptr;
-
-    Component* current = node;
-
-    while (1) {
         Component* next_node = nullptr;
 
-        for (int i = current->node.counter - 1; i >= 0; i--) {
-            Component* child = current->node.children[i];
+        for (int i = node->node.counter - 1; i >= 0; i--) {
+            Component* child = node->node.children[i];
 
             if (child == nullptr) continue;
 
-            int child_abs_x = abs_x + child->bounds.col;
-            int child_abs_y = abs_y + child->bounds.row;
+            const int child_abs_x = abs_x + child->bounds.col;
+            const int child_abs_y = abs_y + child->bounds.row;
 
             in_x = (mouse_x >= child_abs_x) & (mouse_x < child_abs_x + child->bounds.width);
             in_y = (mouse_y >= child_abs_y) & (mouse_y < child_abs_y + child->bounds.height);
 
-            if (!(in_x & in_y)) continue;
-
-            next_node = child;
-
-            abs_x = child_abs_x;
-            abs_y = child_abs_y;
-
-            break;
+            if (in_x & in_y) {
+                next_node = child;
+                break;
+            }
         }
 
-        if (next_node != nullptr) {
-            current = next_node;
-        } else {
-            break;
-        }
+        if (next_node == nullptr) return node;
+
+        node = next_node;
+        parent_x = abs_x;
+        parent_y = abs_y;
     }
 
-    return current;
+    return nullptr;
 }
 
 
