@@ -6,7 +6,7 @@ set(PDC_SDL2_BUILD OFF CACHE BOOL "" FORCE)
 set(PDC_SDL2_DEPS_BUILD OFF CACHE BOOL "" FORCE)
 set(PDC_GL_BUILD OFF CACHE BOOL "" FORCE)
 
-add_subdirectory("${NCURSES_PATH}")
+add_subdirectory("${NCURSES_PATH}" EXCLUDE_FROM_ALL)
 
 add_library(Silvano STATIC
         src/components.c

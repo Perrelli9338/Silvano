@@ -90,7 +90,7 @@ Component* new_node(ComponentType type, int col, int row, int width, int height,
  * @param parent The parent node preceding the child node
  * @param child The child node following the parent node
  */
-void append_child(Component* parent, Component* child);
+void add_child(Component* parent, Component* child);
 
 /**
  * Returns the component intersected by the mouse
@@ -102,26 +102,6 @@ void append_child(Component* parent, Component* child);
  * @return The intersected component, or NULL otherwise
  */
 Component* get_component_at(Component* node, int mouse_x, int mouse_y, int parent_x, int parent_y);
-
-/**
- * Automatically manages navigation (hover and focus) between an array of components
- * @param focusables
- * @param count
- * @param current_focus
- * @param hovered_index
- * @param event
- * @param offset_x
- * @param offset_y
- * @return Returns true if the user has triggered an action (Click or Enter) on the element currently in focus
- */
-int handle_navigation(Component** focusables, int count, int* current_focus, int* hovered_index, InputEvent event, int offset_x, int offset_y);
-
-/**
-* Runs the main rendering loop of Silvano
-* @param exit_condition A function pointer to a callback function. 0 to exit from loop. 1 to stay.
-* @param scene A function pointer pointer representing the current state of the UI
-*/
-void silvano_run(SilvanoScene* (*scene)(), _Bool (*exit_condition)());
 
 /**
  * Deallocates the memory occupied by the element

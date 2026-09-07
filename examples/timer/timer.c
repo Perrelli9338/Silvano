@@ -60,7 +60,7 @@ int main(void) {
     const int center_container_row = container->bounds.row + (container->bounds.height / 2);
     timer_text = new_node(UI_TEXT, center_container_col, center_container_row, 5, 1, &color, timer_label);
 
-    append_child(container, timer_text);
+    add_child(container, timer_text);
     add_component(eg_scene, container);
 
     silvano_run(scene, keep_running);

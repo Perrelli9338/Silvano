@@ -66,7 +66,7 @@ void add_component(SilvanoScene* scene, Component* node) {
     }
 }
 
-static void add_child(Component* parent, Component* child) {
+void add_child(Component* parent, Component* child) {
     if (parent == nullptr) {
         parent = child;
     } else {
