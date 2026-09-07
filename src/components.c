@@ -5,6 +5,7 @@
 #include "utils/panic.h"
 #include "utils/errors.h"
 #include <stdlib.h>
+#include <unistd.h>
 
 typedef struct SilvanoScene {
     WINDOW* window;
@@ -65,7 +66,7 @@ void add_component(SilvanoScene* scene, Component* node) {
     }
 }
 
-void add_child(Component* parent, Component* child) {
+static void add_child(Component* parent, Component* child) {
     if (parent == nullptr) {
         parent = child;
     } else {
@@ -74,15 +75,13 @@ void add_child(Component* parent, Component* child) {
 }
 
 // Exit ncurses
-void exit_ui(SilvanoScene* scene) {
+static void exit_ui(SilvanoScene* scene) {
     free_node(scene->root);
-    fflush(stdout);
-    // Clear the terminal
-    clear();
-    // Refresh the terminal
-    refresh();
+
     // Exit ncurses
     endwin();
+
+    write(STDOUT_FILENO, "\033[H\033[2J\033[3J", 11);
 }
 
 Component* new_node(ComponentType type, int col, int row, int width, int height, int* color_pair, const char* label) {
@@ -93,6 +92,7 @@ Component* new_node(ComponentType type, int col, int row, int width, int height,
         width  = COLS;
     }
     if (component == nullptr || children == nullptr) panic(ERR_NEW_NODE);
+
     *component = (Component) {
         type,
         (Bounds) {
@@ -109,7 +109,7 @@ Component* new_node(ComponentType type, int col, int row, int width, int height,
             1,
             0,
         },
-        label == nullptr ? nullptr : strdup(label)
+        label = label ? strdup(label) : nullptr
     };
 
     return component;
@@ -235,7 +235,7 @@ void draw_node(WINDOW* win, Component* component) {
     int abs_x = component->bounds.col;
     int abs_y = component->bounds.row;
 
-    chtype attr = COLOR_PAIR(component->state);
+    chtype attr = COLOR_PAIR(component->state ? *component->state : 0);
 
     wattron(win, attr);
 
@@ -250,7 +250,7 @@ void draw_node(WINDOW* win, Component* component) {
 }
 
 void silvano_run(SilvanoScene* (*scene)(), _Bool (*condition)()) {
-    SilvanoScene* new_scene = calloc(1, sizeof(SilvanoScene));
+    SilvanoScene* new_scene = nullptr;
     while ((*condition)()) {
         new_scene = (*scene)();
 
@@ -332,5 +332,6 @@ void free_node(Component* node) {
     }
 
     free(node->node.children);
+
     free(node);
 }
